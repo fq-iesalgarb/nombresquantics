@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="ca" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Diagrama de Moeller i Nombres Quàntics — IES Algarb</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+
+  <!-- KaTeX per a la notació científica i matemàtica -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+
+  <style>
+    :root {
+      --bg-body: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border-color: #cbd5e1;
+      --primary: #0284c7;
+      --primary-soft: rgba(2, 132, 199, 0.14);
+      --accent: #6366f1;
+      --highlight-n: #e0f2fe;
+      --highlight-n-border: #0284c7;
+      --selected-bg: #0284c7;
+      --selected-text: #ffffff;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --error: #dc2626;
+      --error-bg: #fee2e2;
+      --diag-stroke: rgba(100, 116, 139, 0.35);
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+    }
+
+    [data-theme="dark"] {
+      --bg-body: #0b1120;
+      --bg-card: #1e293b;
+      --bg-subtle: #0f172a;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-color: #334155;
+      --primary: #38bdf8;
+      --primary-soft: rgba(56, 189, 248, 0.18);
+      --accent: #818cf8;
+      --highlight-n: rgba(56, 189, 248, 0.16);
+      --highlight-n-border: #38bdf8;
+      --selected-bg: #38bdf8;
+      --selected-text: #0f172a;
+      --success: #4ade80;
+      --success-bg: rgba(22, 163, 74, 0.22);
+      --error: #f87171;
+      --error-bg: rgba(220, 38, 38, 0.22);
+      --diag-stroke: rgba(148, 163, 184, 0.32);
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      line-height: 1.55;
+      transition: background-color 0.25s, color 0.25s;
+    }
+
+    /* Capçalera institucional */
+    header {
+      background-color: var(--bg-card);
+      border-bottom: 1px solid var(--border-color);
+      padding: 0.9rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #ffffff;
+      font-weight: 700;
+      padding: 0.35rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+
+    [data-theme="dark"] .brand-badge {
+      color: #0f172a;
+    }
+
+    .brand h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .brand span.subtitle {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background-color: var(--bg-subtle);
+      padding: 0.25rem;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 0.42rem 0.85rem;
+      border-radius: 7px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .mode-btn.active {
+      background-color: var(--selected-bg);
+      color: var(--selected-text);
+    }
+
+    .theme-btn {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 0.42rem 0.8rem;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    /* Estructura principal */
+    main {
+      max-width: 1260px;
+      margin: 1.4rem auto;
+      padding: 0 1rem;
+      display: grid;
+      grid-template-columns: 0.95fr 1.25fr;
+      gap: 1.4rem;
+    }
+
+    @media (max-width: 960px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 1.35rem;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 0.55rem;
+      gap: 0.5rem;
+    }
+
+    .q-tag {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.18rem 0.55rem;
+      border-radius: 6px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* Guia de passos */
+    .steps-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.4rem;
+      margin-bottom: 1rem;
+    }
+
+    .step-pill {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 0.4rem 0.5rem;
+      font-size: 0.78rem;
+      text-align: center;
+      color: var(--text-muted);
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    .step-pill.done {
+      border-color: var(--primary);
+      background-color: var(--primary-soft);
+      color: var(--text-main);
+    }
+
+    .step-pill.current {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.25);
+      color: var(--text-main);
+    }
+
+    /* Graella del Diagrama de Moeller */
+    .moeller-wrapper {
+      position: relative;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 1rem;
+      overflow-x: auto;
+    }
+
+    .moeller-grid {
+      display: grid;
+      grid-template-columns: 68px repeat(4, minmax(66px, 1fr));
+      gap: 0.55rem;
+      align-items: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    .corner-cell {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 0.35rem;
+    }
+
+    .header-l {
+      background-color: var(--bg-card);
+      border: 1.5px solid var(--border-color);
+      border-radius: 8px;
+      padding: 0.45rem 0.3rem;
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.88rem;
+      transition: all 0.2s;
+    }
+
+    .header-l.row-highlight {
+      background-color: var(--highlight-n);
+      border-color: var(--highlight-n-border);
+      color: var(--primary);
+    }
+
+    .header-l.active-selected {
+      background-color: var(--selected-bg);
+      border-color: var(--selected-bg);
+      color: var(--selected-text);
+      transform: scale(1.04);
+    }
+
+    .btn-n {
+      background-color: var(--bg-card);
+      border: 1.5px solid var(--border-color);
+      color: var(--text-main);
+      border-radius: 8px;
+      padding: 0.55rem 0.4rem;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+
+    .btn-n:hover {
+      border-color: var(--primary);
+    }
+
+    .btn-n.active-selected {
+      background-color: var(--selected-bg);
+      border-color: var(--selected-bg);
+      color: var(--selected-text);
+      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.35);
+    }
+
+    .cell-sub {
+      height: 44px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border-color);
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      font-weight: 700;
+      font-size: 0.98rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .cell-sub.disabled-step {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    .cell-sub.row-highlight {
+      background-color: var(--highlight-n);
+      border-color: var(--highlight-n-border);
+      color: var(--primary);
+      opacity: 1;
+      cursor: pointer;
+      transform: scale(1.03);
+    }
+
+    .cell-sub.row-highlight:hover {
+      background-color: var(--primary-soft);
+    }
+
+    .cell-sub.active-selected {
+      background-color: var(--selected-bg);
+      border-color: var(--selected-bg);
+      color: var(--selected-text);
+      opacity: 1;
+      transform: scale(1.07);
+      box-shadow: 0 3px 10px rgba(2, 132, 199, 0.4);
+    }
+
+    .cell-empty {
+      height: 44px;
+    }
+
+    /* Superposició SVG per a les fletxes diagonals de Moeller */
+    .moeller-arrows-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .moeller-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 0.85rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    /* Panell dret: Orientacions m i Espín s */
+    .orbitals-stage {
+      background-color: #ffffff;
+      color: #0f172a;
+      border: 1.5px solid var(--border-color);
+      border-radius: 12px;
+      padding: 1rem;
+      min-height: 290px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    [data-theme="dark"] .orbitals-stage {
+      background-color: #f8fafc; /* Fons clar suau per mantenir fidels els colors dels orbitals de la captura */
+      color: #0f172a;
+    }
+
+    .placeholder-msg {
+      text-align: center;
+      color: #475569;
+      padding: 2rem 1rem;
+      max-width: 380px;
+    }
+
+    .orientations-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 0.85rem;
+      width: 100%;
+    }
+
+    .orbital-card {
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 0.45rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 138px;
+    }
+
+    .orbital-card:hover {
+      border-color: #0284c7;
+      transform: translateY(-2px);
+    }
+
+    .orbital-card.selected {
+      border-color: #0284c7;
+      background-color: #e0f2fe;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.28);
+    }
+
+    .orbital-m-tag {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-top: 0.2rem;
+      background: #f1f5f9;
+      padding: 0.1rem 0.55rem;
+      border-radius: 6px;
+    }
+
+    .orbital-card.selected .orbital-m-tag {
+      background: #0284c7;
+      color: #ffffff;
+    }
+
+    /* Selector d'Espín */
+    .spin-box {
+      margin-top: 1rem;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 0.9rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .spin-box.locked {
+      opacity: 0.5;
+      pointer-events: none;
+    }
+
+    .spin-buttons {
+      display: flex;
+      gap: 0.6rem;
+    }
+
+    .spin-btn {
+      padding: 0.48rem 0.95rem;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-color);
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .spin-btn.active {
+      background-color: var(--selected-bg);
+      border-color: var(--selected-bg);
+      color: var(--selected-text);
+    }
+
+    /* Quadre resum dels 4 nombres quàntics */
+    .quantum-summary {
+      margin-top: 1rem;
+      background: linear-gradient(135deg, var(--primary-soft), rgba(99, 102, 241, 0.1));
+      border: 1.5px solid var(--primary);
+      border-radius: 12px;
+      padding: 1rem;
+    }
+
+    .q-values-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.6rem;
+      margin-top: 0.6rem;
+    }
+
+    @media (max-width: 520px) {
+      .q-values-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .q-val-item {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 0.55rem;
+      text-align: center;
+    }
+
+    .q-val-name {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .q-val-num {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-top: 0.15rem;
+    }
+
+    /* Panell de Mode Pràctica */
+    .practice-panel {
+      grid-column: 1 / -1;
+      display: none;
+      background-color: var(--bg-card);
+      border: 2px solid var(--accent);
+      border-radius: 14px;
+      padding: 1.2rem 1.4rem;
+      box-shadow: var(--shadow);
+    }
+
+    .practice-panel.visible {
+      display: block;
+    }
+
+    .practice-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .score-pill {
+      background-color: var(--accent);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+    }
+
+    .btn {
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      border: none;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background-color: var(--selected-bg);
+      color: var(--selected-text);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-subtle);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+    }
+
+    .feedback-box {
+      margin-top: 0.75rem;
+      padding: 0.7rem 0.95rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: none;
+    }
+
+    .feedback-box.ok {
+      display: block;
+      background-color: var(--success-bg);
+      color: var(--success);
+      border: 1px solid var(--success);
+    }
+
+    .feedback-box.ko {
+      display: block;
+      background-color: var(--error-bg);
+      color: var(--error);
+      border: 1px solid var(--error);
+    }
+
+    /* Secció Didàctica */
+    .theory-section {
+      grid-column: 1 / -1;
+    }
+
+    .theory-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+      margin-top: 0.75rem;
+    }
+
+    .theory-card {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 0.95rem;
+    }
+
+    .theory-card h3 {
+      font-size: 0.98rem;
+      color: var(--primary);
+      margin-bottom: 0.35rem;
+    }
+
+    .theory-card p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span class="brand-badge">IES Algarb</span>
+    <div>
+      <h1>Diagrama de Moeller i Nombres Quàntics</h1>
+      <span class="subtitle">Física i Química · 4t d'ESO</span>
+    </div>
+  </div>
+
+  <div class="header-controls">
+    <div class="mode-switch" role="tablist">
+      <button class="mode-btn active" id="btnExplore" onclick="setMode('explore')">Exploració Guiada</button>
+      <button class="mode-btn" id="btnPractice" onclick="setMode('practice')">Mode Pràctica</button>
+    </div>
+
+    <button class="theme-btn" onclick="toggleTheme()" aria-label="Canvia el mode visual">
+      <span id="themeIcon">🌙</span>
+      <span id="themeText">Mode Fosc</span>
+    </button>
+  </div>
+</header>
+
+<main>
+  <!-- Panell del Mode Pràctica -->
+  <section class="practice-panel" id="practicePanel">
+    <div class="practice-top">
+      <span style="font-weight: 700; color: var(--accent);">Activitat de Pràctica (4t ESO)</span>
+      <span class="score-pill" id="scorePill">Encerts: 0 / 0</span>
+    </div>
+    <p id="practicePrompt" style="font-size: 0.98rem; font-weight: 600; margin-bottom: 0.8rem;"></p>
+    <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
+      <button class="btn btn-primary" onclick="checkPractice()">Comprova la selecció</button>
+      <button class="btn btn-secondary" onclick="newPracticeQuestion()">Nou exercici</button>
+    </div>
+    <div class="feedback-box" id="practiceFeedback"></div>
+  </section>
+
+  <!-- Columna Esquerra: Diagrama de Moeller -->
+  <section class="card">
+    <div class="card-title">
+      <span>1. Diagrama de Moeller</span>
+      <span class="q-tag" id="stepInstruction">Pas 1: Tria un valor de n</span>
+    </div>
+
+    <div class="steps-bar">
+      <div class="step-pill current" id="pillStep1">1. Nivell (n)</div>
+      <div class="step-pill" id="pillStep2">2. Subnivell (l)</div>
+      <div class="step-pill" id="pillStep3">3. Orientació (m)</div>
+      <div class="step-pill" id="pillStep4">4. Espín (s)</div>
+    </div>
+
+    <div class="moeller-wrapper" id="moellerWrapper">
+      <svg class="moeller-arrows-svg" id="moellerArrows"></svg>
+      <div class="moeller-grid" id="moellerGrid"></div>
+    </div>
+
+    <div class="moeller-toolbar">
+      <label class="toggle-label">
+        <input type="checkbox" id="showDiagonalsCheck" checked onchange="drawMoellerDiagonals()">
+        Mostra les diagonals d'ompliment
+      </label>
+
+      <button class="btn btn-secondary" style="padding: 0.35rem 0.75rem; font-size: 0.82rem;" onclick="resetSelection()">
+        Reinicia selecció
+      </button>
+    </div>
+  </section>
+
+  <!-- Columna Dreta: Orientacions espacials i Espín -->
+  <section class="card">
+    <div class="card-title">
+      <span>2. Orientacions de l'Orbital i Electró</span>
+      <span class="q-tag" id="sublevelBadge">Cap subnivell triat</span>
+    </div>
+
+    <!-- Escenari d'orbitals amb eixos (x, y, z) -->
+    <div class="orbitals-stage" id="orbitalsStage">
+      <div class="placeholder-msg">
+        <strong>Comença a l'esquerra:</strong><br>
+        1. Fes clic sobre un nombre <strong>n</strong> (1 a 7) a la columna de l'esquerra.<br>
+        2. Després selecciona un dels subnivells ressaltats per veure totes les seves orientacions espacials.
+      </div>
+    </div>
+
+    <!-- Selector d'espín -->
+    <div class="spin-box locked" id="spinBox">
+      <div>
+        <div style="font-weight: 700; font-size: 0.92rem;">Pas 4: Tria l'espín de l'electró (<span id="lblSpinS"></span>)</div>
+        <div style="font-size: 0.8rem; color: var(--text-muted);">Es dibuixarà la fletxa dins l'orbital seleccionat.</div>
+      </div>
+      <div class="spin-buttons">
+        <button class="spin-btn" id="btnSpinUp" onclick="selectSpin(0.5)">↑ <span id="texSpinUp"></span></button>
+        <button class="spin-btn" id="btnSpinDown" onclick="selectSpin(-0.5)">↓ <span id="texSpinDown"></span></button>
+      </div>
+    </div>
+
+    <!-- Resultat dels 4 Nombres Quàntics -->
+    <div class="quantum-summary">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+        <span style="font-weight: 700; font-size: 0.95rem;">Nombres quàntics determinats</span>
+        <span id="fullTupleTex" style="font-weight: 700; font-size: 1rem;"></span>
+      </div>
+
+      <div class="q-values-grid">
+        <div class="q-val-item">
+          <div class="q-val-name">Principal (<span id="sumLblN"></span>)</div>
+          <div class="q-val-num" id="valN">—</div>
+        </div>
+        <div class="q-val-item">
+          <div class="q-val-name">Secundari (<span id="sumLblL"></span>)</div>
+          <div class="q-val-num" id="valL">—</div>
+        </div>
+        <div class="q-val-item">
+          <div class="q-val-name">Magnètic (<span id="sumLblM"></span>)</div>
+          <div class="q-val-num" id="valM">—</div>
+        </div>
+        <div class="q-val-item">
+          <div class="q-val-name">Espín (<span id="sumLblS"></span>)</div>
+          <div class="q-val-num" id="valS">—</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Guia Didàctica Inferior -->
+  <section class="card theory-section">
+    <div class="card-title">
+      <span>Com es relacionen el Diagrama de Moeller i els Nombres Quàntics?</span>
+      <span class="q-tag">Síntesi didàctica · 4t ESO</span>
+    </div>
+    <div class="theory-grid">
+      <div class="theory-card">
+        <h3>Filera i Columna (n i l)</h3>
+        <p>Cada fila del diagrama indica el <strong>nivell principal (<span id="thN"></span>)</strong> i cada columna indica el <strong>subnivell (<span id="thL"></span>)</strong>: <span id="thLetters"></span>. Observa que per a un nivell <span id="thN2"></span> només existeixen subnivells amb <span id="thCond"></span>.</p>
+      </div>
+      <div class="theory-card">
+        <h3>Orientacions espacials (m)</h3>
+        <p>Cada tipus d'orbital té <span id="thCountM"></span> orientacions possibles a l'espai: 1 per als orbitals <em>s</em>, 3 per als <em>p</em> (<span id="thP"></span>), 5 per als <em>d</em> i 7 per als <em>f</em>.</p>
+      </div>
+      <div class="theory-card">
+        <h3>Sentit de gir de l'electró (s)</h3>
+        <p>Dins de cada orientació hi caben com a màxim <strong>dos electrons</strong> amb espins oposats (<span id="thSpin"></span>), representats per fletxes en sentit contrari (↑ i ↓).</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Departament de Física i Química · <strong>IES Algarb</strong> · Aplicació interactiva per a 4t d'ESO
+</footer>
+
+<script>
+  // --- FUNCIONS KATEX ---
+  function mInline(tex) {
+    if (window.katex) {
+      return katex.renderToString(tex, { throwOnError: false, displayMode: false });
+    }
+    return tex;
+  }
+
+  function mBlock(tex) {
+    if (window.katex) {
+      return katex.renderToString(tex, { throwOnError: false, displayMode: true });
+    }
+    return tex;
+  }
+
+  // --- ESTAT DE SELECCIÓ ---
+  const subLetters = ['s', 'p', 'd', 'f'];
+  let selN = null; // 1..7
+  let selL = null; // 0..3
+  let selM = null; // -l..+l
+  let selS = null; // 0.5 o -0.5
+
+  // Mode pràctica
+  let practiceTarget = null;
+  let scoreOk = 0;
+  let scoreTotal = 0;
+
+  // --- RENDERITZAT DE TEXTOS KATEX ---
+  function initMath() {
+    document.getElementById('lblSpinS').innerHTML = mInline('s');
+    document.getElementById('texSpinUp').innerHTML = mInline('+\\frac{1}{2}');
+    document.getElementById('texSpinDown').innerHTML = mInline('-\\frac{1}{2}');
+
+    document.getElementById('sumLblN').innerHTML = mInline('n');
+    document.getElementById('sumLblL').innerHTML = mInline('l');
+    document.getElementById('sumLblM').innerHTML = mInline('m');
+    document.getElementById('sumLblS').innerHTML = mInline('s');
+
+    document.getElementById('thN').innerHTML = mInline('n');
+    document.getElementById('thL').innerHTML = mInline('l');
+    document.getElementById('thLetters').innerHTML = mInline('0\\,(s),\\; 1\\,(p),\\; 2\\,(d),\\; 3\\,(f)');
+    document.getElementById('thN2').innerHTML = mInline('n');
+    document.getElementById('thCond').innerHTML = mInline('l < n');
+    document.getElementById('thCountM').innerHTML = mInline('2l + 1');
+    document.getElementById('thP').innerHTML = mInline('p_{-1}, p_0, p_1');
+    document.getElementById('thSpin').innerHTML = mInline('s = +\\frac{1}{2} \\text{ o } -\\frac{1}{2}');
+  }
+
+  // --- CONSTRUCCIÓ DE LA GRAELLA DEL DIAGRAMA DE MOELLER ---
+  function buildMoellerGrid() {
+    const grid = document.getElementById('moellerGrid');
+    grid.innerHTML = '';
+
+    // Cantonada superior esquerra
+    const corner = document.createElement('div');
+    corner.className = 'corner-cell';
+    corner.innerHTML = mInline('n \\backslash l');
+    grid.appendChild(corner);
+
+    // Filera superior amb els nombres l (0, 1, 2, 3)
+    for (let l = 0; l <= 3; l++) {
+      const th = document.createElement('div');
+      th.className = 'header-l';
+      th.id = `head-l-${l}`;
+      th.innerHTML = `${mInline('l = ' + l)} <span style="opacity:0.75;">(${subLetters[l]})</span>`;
+      grid.appendChild(th);
+    }
+
+    // Files n = 1 .. 7
+    for (let n = 1; n <= 7; n++) {
+      // Botó de la columna esquerra (n)
+      const btnN = document.createElement('button');
+      btnN.className = 'btn-n';
+      btnN.id = `btn-n-${n}`;
+      btnN.innerHTML = mInline(`n = ${n}`);
+      btnN.onclick = () => onSelectN(n);
+      grid.appendChild(btnN);
+
+      // Cel·les dels subnivells l = 0 .. 3
+      for (let l = 0; l <= 3; l++) {
+        // Segons la mecànica quàntica l < n i fins a f (l <= 3)
+        if (l < n) {
+          const cell = document.createElement('button');
+          cell.className = 'cell-sub disabled-step';
+          cell.id = `sub-${n}-${l}`;
+          cell.dataset.n = n;
+          cell.dataset.l = l;
+          cell.textContent = `${n}${subLetters[l]}`;
+          cell.onclick = () => onSelectSublevel(n, l);
+          grid.appendChild(cell);
+        } else {
+          const empty = document.createElement('div');
+          empty.className = 'cell-empty';
+          grid.appendChild(empty);
+        }
+      }
+    }
+
+    setTimeout(drawMoellerDiagonals, 60);
+  }
+
+  // Dibuixa les fletxes diagonals característiques del diagrama de Moeller
+  function drawMoellerDiagonals() {
+    const svg = document.getElementById('moellerArrows');
+    const wrapper = document.getElementById('moellerWrapper');
+    svg.innerHTML = '';
+
+    if (!document.getElementById('showDiagonalsCheck').checked) return;
+
+    const wRect = wrapper.getBoundingClientRect();
+    svg.setAttribute('viewBox', `0 0 ${wRect.width} ${wRect.height}`);
+
+    // Definim marcador de punta de fletxa
+    const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+    defs.innerHTML = `
+      <marker id="moellerHead" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+        <polygon points="0 0, 7 3.5, 0 7" fill="var(--diag-stroke)"/>
+      </marker>
+    `;
+    svg.appendChild(defs);
+
+    // Diagonals on n + l = constant (de dalt a la dreta cap a baix a l'esquerra)
+    for (let sum = 1; sum <= 10; sum++) {
+      const points = [];
+      for (let l = 3; l >= 0; l--) {
+        const n = sum - l;
+        if (n >= 1 && n <= 7 && l < n) {
+          const el = document.getElementById(`sub-${n}-${l}`);
+          if (el) {
+            const r = el.getBoundingClientRect();
+            points.push({
+              x: r.left - wRect.left + r.width / 2,
+              y: r.top - wRect.top + r.height / 2
+            });
+          }
+        }
+      }
+
+      if (points.length >= 1) {
+        const first = points[0];
+        const last = points[points.length - 1];
+        const dx = 22;
+        const dy = -16;
+
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', first.x + dx);
+        line.setAttribute('y1', first.y + dy);
+        line.setAttribute('x2', last.x - dx);
+        line.setAttribute('y2', last.y - dy);
+        line.setAttribute('stroke', 'var(--diag-stroke)');
+        line.setAttribute('stroke-width', '2');
+        line.setAttribute('stroke-dasharray', '4 3');
+        line.setAttribute('marker-end', 'url(#moellerHead)');
+        svg.appendChild(line);
+      }
+    }
+  }
+
+  window.addEventListener('resize', drawMoellerDiagonals);
+
+  // --- INTERACTIVITAT PAS A PAS ---
+
+  // PAS 1: Seleccionar n a la columna de l'esquerra
+  function onSelectN(n) {
+    selN = n;
+    selL = null;
+    selM = null;
+    selS = null;
+
+    // Neteja tots els estats visuals
+    document.querySelectorAll('.btn-n').forEach(b => b.classList.remove('active-selected'));
+    document.querySelectorAll('.header-l').forEach(h => h.classList.remove('row-highlight', 'active-selected'));
+    document.querySelectorAll('.cell-sub').forEach(c => {
+      c.classList.remove('row-highlight', 'active-selected');
+      c.classList.add('disabled-step');
+    });
+
+    // Ressalta el botó n seleccionat
+    document.getElementById(`btn-n-${n}`).classList.add('active-selected');
+
+    // Ressalta tots els subnivells d'aquest nivell n i els corresponents l de la primera filera
+    const maxL = Math.min(n - 1, 3);
+    for (let l = 0; l <= maxL; l++) {
+      document.getElementById(`head-l-${l}`).classList.add('row-highlight');
+      const cell = document.getElementById(`sub-${n}-${l}`);
+      if (cell) {
+        cell.classList.remove('disabled-step');
+        cell.classList.add('row-highlight');
+      }
+    }
+
+    // Actualitza instruccions i panell dret
+    document.getElementById('stepInstruction').textContent = `Pas 2: Tria un subnivell del nivell ${n}`;
+    document.getElementById('sublevelBadge').textContent = `Nivell n = ${n} seleccionat`;
+    document.getElementById('spinBox').classList.add('locked');
+    clearSpinButtons();
+
+    document.getElementById('orbitalsStage').innerHTML = `
+      <div class="placeholder-msg">
+        Has seleccionat el nivell <strong>n = ${n}</strong>.<br>
+        Ara fes clic sobre un dels subnivells ressaltats a la fila <strong>n = ${n}</strong> per veure les seves orientacions espacials.
+      </div>
+    `;
+
+    updateStepPills(2);
+    updateQuantumSummary();
+  }
+
+  // PAS 2: Seleccionar un dels subnivells ressaltats
+  function onSelectSublevel(n, l) {
+    // Només permet seleccionar subnivells del nivell n prèviament seleccionat
+    if (selN !== n) return;
+
+    selL = l;
+    selM = null;
+    selS = null;
+
+    // Només queda ressaltat aquest subnivell, el seu n a l'esquerra i el seu l a dalt
+    document.querySelectorAll('.header-l').forEach(h => h.classList.remove('row-highlight', 'active-selected'));
+    document.querySelectorAll('.cell-sub').forEach(c => {
+      c.classList.remove('row-highlight', 'active-selected');
+      if (parseInt(c.dataset.n, 10) === n) {
+        c.classList.remove('disabled-step');
+      } else {
+        c.classList.add('disabled-step');
+      }
+    });
+
+    document.getElementById(`head-l-${l}`).classList.add('active-selected');
+    document.getElementById(`sub-${n}-${l}`).classList.add('active-selected');
+
+    document.getElementById('stepInstruction').textContent = `Pas 3: Tria una orientació (m)`;
+    document.getElementById('sublevelBadge').textContent = `Subnivell ${n}${subLetters[l]} (l = ${l})`;
+    document.getElementById('spinBox').classList.add('locked');
+    clearSpinButtons();
+
+    renderOrientationsStage(n, l);
+    updateStepPills(3);
+    updateQuantumSummary();
+  }
+
+  // PAS 3: Seleccionar una de les orientacions m dibuixades
+  function onSelectOrientation(m) {
+    selM = m;
+    // Mantenim l'espín si ja n'hi havia un o el deixem pendent de triar
+    document.querySelectorAll('.orbital-card').forEach(card => {
+      card.classList.toggle('selected', parseInt(card.dataset.m, 10) === m);
+    });
+
+    document.getElementById('spinBox').classList.remove('locked');
+    document.getElementById('stepInstruction').textContent = `Pas 4: Tria l'espín (s)`;
+
+    renderOrientationsStage(selN, selL);
+    updateStepPills(selS !== null ? 4 : 4);
+    updateQuantumSummary();
+  }
+
+  // PAS 4: Seleccionar l'espín (s = +1/2 o -1/2)
+  function selectSpin(sVal) {
+    if (selM === null) return;
+    selS = sVal;
+
+    document.getElementById('btnSpinUp').classList.toggle('active', sVal > 0);
+    document.getElementById('btnSpinDown').classList.toggle('active', sVal < 0);
+    document.getElementById('stepInstruction').textContent = `Completat!`;
+
+    renderOrientationsStage(selN, selL);
+    updateQuantumSummary();
+  }
+
+  function clearSpinButtons() {
+    document.getElementById('btnSpinUp').classList.remove('active');
+    document.getElementById('btnSpinDown').classList.remove('active');
+  }
+
+  function resetSelection() {
+    selN = null;
+    selL = null;
+    selM = null;
+    selS = null;
+
+    document.querySelectorAll('.btn-n').forEach(b => b.classList.remove('active-selected'));
+    document.querySelectorAll('.header-l').forEach(h => h.classList.remove('row-highlight', 'active-selected'));
+    document.querySelectorAll('.cell-sub').forEach(c => {
+      c.classList.remove('row-highlight', 'active-selected');
+      c.classList.add('disabled-step');
+    });
+
+    document.getElementById('stepInstruction').textContent = 'Pas 1: Tria un valor de n';
+    document.getElementById('sublevelBadge').textContent = 'Cap subnivell triat';
+    document.getElementById('spinBox').classList.add('locked');
+    clearSpinButtons();
+
+    document.getElementById('orbitalsStage').innerHTML = `
+      <div class="placeholder-msg">
+        <strong>Comença a l'esquerra:</strong><br>
+        1. Fes clic sobre un nombre <strong>n</strong> (1 a 7) a la columna de l'esquerra.<br>
+        2. Després selecciona un dels subnivells ressaltats per veure totes les seves orientacions espacials.
+      </div>
+    `;
+
+    updateStepPills(1);
+    updateQuantumSummary();
+  }
+
+  function updateStepPills(currentStep) {
+    for (let i = 1; i <= 4; i++) {
+      const pill = document.getElementById(`pillStep${i}`);
+      pill.classList.remove('done', 'current');
+      if (i < currentStep) pill.classList.add('done');
+      if (i === currentStep) pill.classList.add('current');
+    }
+  }
+
+  function updateQuantumSummary() {
+    document.getElementById('valN').innerHTML = selN !== null ? mInline(String(selN)) : '—';
+    document.getElementById('valL').innerHTML = selL !== null ? mInline(`${selL}\\;(${subLetters[selL]})`) : '—';
+    document.getElementById('valM').innerHTML = selM !== null ? mInline(selM > 0 ? `+${selM}` : String(selM)) : '—';
+
+    if (selS !== null) {
+      const sTex = selS > 0 ? '+\\frac{1}{2}' : '-\\frac{1}{2}';
+      document.getElementById('valS').innerHTML = mInline(sTex);
+      document.getElementById('fullTupleTex').innerHTML = mInline(`(n=${selN},\\; l=${selL},\\; m=${selM},\\; s=${sTex})`);
+    } else {
+      document.getElementById('valS').innerHTML = '—';
+      if (selN !== null) {
+        const lStr = selL !== null ? selL : '?';
+        const mStr = selM !== null ? selM : '?';
+        document.getElementById('fullTupleTex').innerHTML = mInline(`(${selN},\\; ${lStr},\\; ${mStr},\\; ?)`);
+      } else {
+        document.getElementById('fullTupleTex').innerHTML = '';
+      }
+    }
+  }
+
+  // --- GENERADOR D'ORBITALS SVG ESTIL IMATGE DE REFERÈNCIA ---
+  function renderOrientationsStage(n, l) {
+    const stage = document.getElementById('orbitalsStage');
+    const row = document.createElement('div');
+    row.className = 'orientations-row';
+
+    for (let m = -l; m <= l; m++) {
+      const card = document.createElement('div');
+      card.className = 'orbital-card' + (selM === m ? ' selected' : '');
+      card.dataset.m = m;
+      card.onclick = () => onSelectOrientation(m);
+
+      const hasSpin = (selM === m && selS !== null);
+      const svgMarkup = createOrbitalSVG(l, m, hasSpin ? selS : null);
+
+      const mSign = m > 0 ? `+${m}` : `${m}`;
+      const labelHTML = l === 0
+        ? `s (m = 0)`
+        : `${subLetters[l]}<sub>${m}</sub> (m = ${mSign})`;
+
+      card.innerHTML = `
+        ${svgMarkup}
+        <div class="orbital-m-tag">${labelHTML}</div>
+      `;
+      row.appendChild(card);
+    }
+
+    stage.innerHTML = '';
+    stage.appendChild(row);
+  }
+
+  function createOrbitalSVG(l, m, spinVal) {
+    // Coordenades isomètriques dels eixos x, y, z com a la captura:
+    // Centre (60, 60)
+    // Eix Z: vertical cap amunt (60, 12)
+    // Eix Y: diagonal superior dreta (104, 34)
+    // Eix X: diagonal inferior dreta (104, 86)
+    const cx = 60, cy = 60;
+
+    let lobesSVG = '';
+
+    if (l === 0) {
+      // Orbital s: esfera vermella
+      lobesSVG = `
+        <circle cx="${cx}" cy="${cy}" r="24" fill="url(#gradS)" stroke="#dc2626" stroke-width="0.8"/>
+      `;
+    } else if (l === 1) {
+      // Orbitals p: bilobulars groc/taronja segons m = -1 (y), 0 (z), 1 (x)
+      if (m === -1) {
+        // Eix Y (diagonal / )
+        lobesSVG = `
+          <ellipse cx="44" cy="70" rx="16" ry="10" transform="rotate(-28 44 70)" fill="url(#gradPYellow)"/>
+          <ellipse cx="76" cy="50" rx="16" ry="10" transform="rotate(-28 76 50)" fill="url(#gradPOrange)"/>
+        `;
+      } else if (m === 0) {
+        // Eix Z (vertical | )
+        lobesSVG = `
+          <ellipse cx="60" cy="41" rx="11" ry="17" fill="url(#gradPYellow)"/>
+          <ellipse cx="60" cy="79" rx="11" ry="17" fill="url(#gradPOrange)"/>
+        `;
+      } else {
+        // Eix X (diagonal \ )
+        lobesSVG = `
+          <ellipse cx="44" cy="50" rx="16" ry="10" transform="rotate(28 44 50)" fill="url(#gradPYellow)"/>
+          <ellipse cx="76" cy="70" rx="16" ry="10" transform="rotate(28 76 70)" fill="url(#gradPOrange)"/>
+        `;
+      }
+    } else if (l === 2) {
+      // Orbitals d: blaus (tetralobulars i dz^2 amb anell)
+      if (m === 0) {
+        // dz^2: dos lòbuls verticals + anell equatorial
+        lobesSVG = `
+          <ellipse cx="60" cy="39" rx="9" ry="16" fill="url(#gradDLight)"/>
+          <ellipse cx="60" cy="81" rx="9" ry="16" fill="url(#gradDLight)"/>
+          <ellipse cx="60" cy="60" rx="21" ry="8" transform="rotate(14 60 60)" fill="none" stroke="url(#gradDDark)" stroke-width="6"/>
+        `;
+      } else {
+        // 4 lòbuls orientats segons m
+        const baseAngle = (m + 2) * 22;
+        lobesSVG = `
+          <g transform="rotate(${baseAngle} 60 60)">
+            <ellipse cx="45" cy="45" rx="14" ry="8.5" transform="rotate(45 45 45)" fill="url(#gradDDark)"/>
+            <ellipse cx="75" cy="75" rx="14" ry="8.5" transform="rotate(45 75 75)" fill="url(#gradDDark)"/>
+            <ellipse cx="75" cy="45" rx="14" ry="8.5" transform="rotate(-45 75 45)" fill="url(#gradDLight)"/>
+            <ellipse cx="45" cy="75" rx="14" ry="8.5" transform="rotate(-45 45 75)" fill="url(#gradDLight)"/>
+          </g>
+        `;
+      }
+    } else if (l === 3) {
+      // Orbitals f: verds multilobulars
+      const rotF = (m + 3) * 18;
+      lobesSVG = `
+        <g transform="rotate(${rotF} 60 60)">
+          <ellipse cx="60" cy="38" rx="8" ry="15" fill="url(#gradFLight)"/>
+          <ellipse cx="60" cy="82" rx="8" ry="15" fill="url(#gradFDark)"/>
+          <ellipse cx="42" cy="50" rx="14" ry="7.5" transform="rotate(28 42 50)" fill="url(#gradFDark)"/>
+          <ellipse cx="78" cy="70" rx="14" ry="7.5" transform="rotate(28 78 70)" fill="url(#gradFLight)"/>
+          <ellipse cx="42" cy="70" rx="14" ry="7.5" transform="rotate(-28 42 70)" fill="url(#gradFLight)"/>
+          <ellipse cx="78" cy="50" rx="14" ry="7.5" transform="rotate(-28 78 50)" fill="url(#gradFDark)"/>
+        </g>
+      `;
+    }
+
+    // Representació de l'electró amb fletxa cap amunt o cap avall dins l'orbital
+    let electronSVG = '';
+    if (spinVal !== null) {
+      const arrowPoints = spinVal > 0
+        ? `55,54 60,47 65,54`   // Fletxa cap a dalt
+        : `55,66 60,73 65,66`;  // Fletxa cap a baix
+
+      electronSVG = `
+        <circle cx="60" cy="60" r="14" fill="rgba(15, 23, 42, 0.82)" stroke="#facc15" stroke-width="2"/>
+        <line x1="60" y1="49" x2="60" y2="71" stroke="#facc15" stroke-width="2.6" stroke-linecap="round"/>
+        <polyline points="${arrowPoints}" fill="none" stroke="#facc15" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      `;
+    }
+
+    return `
+      <svg width="120" height="114" viewBox="0 0 120 114">
+        <defs>
+          <radialGradient id="gradS" cx="35%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#fecaca"/>
+            <stop offset="55%" stop-color="#ef4444"/>
+            <stop offset="100%" stop-color="#b91c1c"/>
+          </radialGradient>
+          <radialGradient id="gradPYellow" cx="35%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#fef9c3"/>
+            <stop offset="100%" stop-color="#facc15"/>
+          </radialGradient>
+          <radialGradient id="gradPOrange" cx="35%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#fed7aa"/>
+            <stop offset="100%" stop-color="#fb923c"/>
+          </radialGradient>
+          <radialGradient id="gradDLight" cx="35%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#bae6fd"/>
+            <stop offset="100%" stop-color="#38bdf8"/>
+          </radialGradient>
+          <radialGradient id="gradDDark" cx="35%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#93c5fd"/>
+            <stop offset="100%" stop-color="#2563eb"/>
+          </radialGradient>
+          <radialGradient id="gradFLight" cx="35%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#bbf7d0"/>
+            <stop offset="100%" stop-color="#4ade80"/>
+          </radialGradient>
+          <radialGradient id="gradFDark" cx="35%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#86efac"/>
+            <stop offset="100%" stop-color="#16a34a"/>
+          </radialGradient>
+          <marker id="axisArrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+            <polygon points="0 0, 6 3, 0 6" fill="#0f172a"/>
+          </marker>
+        </defs>
+
+        <!-- Eixos cartesians de fons -->
+        <line x1="60" y1="106" x2="60" y2="14" stroke="#334155" stroke-width="1.2" marker-end="url(#axisArrow)"/>
+        <line x1="20" y1="82" x2="102" y2="36" stroke="#334155" stroke-width="1.2" marker-end="url(#axisArrow)"/>
+        <line x1="20" y1="38" x2="102" y2="84" stroke="#334155" stroke-width="1.2" marker-end="url(#axisArrow)"/>
+
+        <!-- Etiquetes d'eixos -->
+        <text x="57" y="10" font-size="10" font-weight="bold" fill="#0f172a">z</text>
+        <text x="106" y="36" font-size="10" font-weight="bold" fill="#0f172a">y</text>
+        <text x="106" y="88" font-size="10" font-weight="bold" fill="#0f172a">x</text>
+
+        <!-- Lòbuls de l'orbital -->
+        ${lobesSVG}
+
+        <!-- Electró amb espín si ha estat seleccionat -->
+        ${electronSVG}
+      </svg>
+    `;
+  }
+
+  // --- MODE PRÀCTICA (NIVELL 4t ESO) ---
+  function setMode(mode) {
+    document.getElementById('btnExplore').classList.toggle('active', mode === 'explore');
+    document.getElementById('btnPractice').classList.toggle('active', mode === 'practice');
+
+    const panel = document.getElementById('practicePanel');
+    if (mode === 'practice') {
+      panel.classList.add('visible');
+      if (!practiceTarget) newPracticeQuestion();
+    } else {
+      panel.classList.remove('visible');
+    }
+  }
+
+  function newPracticeQuestion() {
+    const fb = document.getElementById('practiceFeedback');
+    fb.className = 'feedback-box';
+    fb.textContent = '';
+
+    // Per a 4t d'ESO treballem principalment fins a n = 4 (orbitals s, p, d, f)
+    const n = Math.floor(Math.random() * 4) + 1;
+    const l = Math.floor(Math.random() * n);
+    const m = Math.floor(Math.random() * (2 * l + 1)) - l;
+    const s = Math.random() < 0.5 ? 0.5 : -0.5;
+
+    const letter = subLetters[l];
+    const sTex = s > 0 ? '+\\frac{1}{2}' : '-\\frac{1}{2}';
+    const spinDir = s > 0 ? 'cap amunt (↑)' : 'cap avall (↓)';
+
+    const templates = [
+      `Utilitza el diagrama de Moeller i el panell d'orbitals per representar l'electró amb nombres quàntics: ${mInline(`(n=${n},\\; l=${l},\\; m=${m},\\; s=${sTex})`)}.`,
+      `Selecciona el nivell <strong>n = ${n}</strong>, el subnivell <strong>${n}${letter}</strong>, l'orientació ${mInline(`m = ${m}`)} i l'espín ${spinDir}.`,
+      `Un electró de valència es troba en un orbital <strong>${n}${letter}</strong> amb orientació ${mInline(`${letter}_{${m}}`)} i espín ${mInline(`s = ${sTex}`)}. Completa tots els passos fins a dibuixar-lo.`
+    ];
+
+    practiceTarget = { n, l, m, s };
+    document.getElementById('practicePrompt').innerHTML = templates[Math.floor(Math.random() * templates.length)];
+  }
+
+  function checkPractice() {
+    if (!practiceTarget) return;
+    const fb = document.getElementById('practiceFeedback');
+
+    if (selN === null || selL === null || selM === null || selS === null) {
+      fb.className = 'feedback-box ko';
+      fb.textContent = '⚠️ Has de completar els 4 passos (n, subnivell l, orientació m i espín s) abans de comprovar.';
+      return;
+    }
+
+    scoreTotal++;
+    const ok = (
+      selN === practiceTarget.n &&
+      selL === practiceTarget.l &&
+      selM === practiceTarget.m &&
+      selS === practiceTarget.s
+    );
+
+    if (ok) {
+      scoreOk++;
+      fb.className = 'feedback-box ok';
+      fb.innerHTML = `✅ Excel·lent! Has localitzat correctament l'orbital <strong>${practiceTarget.n}${subLetters[practiceTarget.l]}</strong> i els quatre nombres quàntics.`;
+    } else {
+      fb.className = 'feedback-box ko';
+      const sStr = practiceTarget.s > 0 ? '+1/2' : '-1/2';
+      fb.innerHTML = `❌ No coincideix. La combinació demanada era <strong>n = ${practiceTarget.n}, subnivell ${practiceTarget.n}${subLetters[practiceTarget.l]} (l = ${practiceTarget.l}), m = ${practiceTarget.m}, s = ${sStr}</strong>.`;
+    }
+
+    document.getElementById('scorePill').textContent = `Encerts: ${scoreOk} / ${scoreTotal}`;
+  }
+
+  // --- COMMUTADOR LLUMINÓS / FOSC ---
+  function toggleTheme() {
+    const html = document.documentElement;
+    const isDark = html.getAttribute('data-theme') === 'dark';
+    const next = isDark ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    document.getElementById('themeIcon').textContent = next === 'dark' ? '☀️' : '🌙';
+    document.getElementById('themeText').textContent = next === 'dark' ? 'Mode Lluminós' : 'Mode Fosc';
+  }
+
+  // --- INICIALITZACIÓ ---
+  window.addEventListener('DOMContentLoaded', () => {
+    initMath();
+    buildMoellerGrid();
+    updateQuantumSummary();
+  });
+</script>
+
+</body>
+</html>
